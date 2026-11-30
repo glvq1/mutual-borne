@@ -240,8 +240,8 @@
         <button type="button" class="tuile" onclick="aller('eTechnique')"><span class="ico">🔧</span>Technique<small>Équipements, engins, portes…</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('pause')"><span class="ico">☕</span>Salle de pause<small>Micro-ondes, frigo, café…</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('chambre')"><span class="ico">❄️</span>Chambre<small>Plaque de glace</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('toilettes')"><span class="ico">🚻</span>Toilettes<small>Hommes / Femmes</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('vestiaire')"><span class="ico">🔐</span>Vestiaire<small>Hommes / Femmes</small></button>
+        <button type="button" class="tuile" onclick="ouvrirForm('toilettes')"><span class="ico">🚻</span>Toilettes<small>Hommes / Femmes / Chauffeurs</small></button>
+        <button type="button" class="tuile" onclick="ouvrirForm('vestiaire')"><span class="ico">🔐</span>Vestiaire<small>Hommes / Femmes / Accueil chauffeurs</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('divers')"><span class="ico">✏️</span>Autre<small>J'écris moi-même</small></button>
         <button type="button" class="tuile" onclick="aller('eQhseMenu')"><span class="ico">⛑️</span>QHSE<small>Qualité, hygiène, sécurité, environnement</small></button>
         <button type="button" class="tuile" onclick="aller('eVetMenu')"><span class="ico">🧤</span>Vêtements et EPI<small>Bottes, gants, veste, cotte…</small></button>
@@ -682,14 +682,16 @@
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
     ]},
     toilettes: { titre: '🚻 Toilettes', retour: 'eAccueil', etapes: [
-      { titre: 'Lesquelles ?', champs: [{ nom: 'Côté', label: 'Toilettes', type: 'choix', liste: 'cotes' }] },
+      // [LOCAUX] Hommes / Femmes / Chauffeurs (liste envoyée par le serveur ; « cotes » tant qu'il ne l'envoie pas)
+      { titre: 'Lesquelles ?', champs: [{ nom: 'Côté', label: 'Toilettes', type: 'choix', liste: 'cotesToilettes', secours: 'cotes' }] },
       { titre: 'Quoi ?', champs: [{ nom: 'Problème', type: 'choix', liste: 'toilettes' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
     ]},
     vestiaire: { titre: '🔐 Vestiaire', retour: 'eAccueil', etapes: [
-      { titre: 'Lequel ?', champs: [{ nom: 'Côté', label: 'Vestiaire', type: 'choix', liste: 'cotes' }] },
+      { titre: 'Lequel ?', champs: [{ nom: 'Côté', label: 'Vestiaire', type: 'choix', liste: 'cotesVestiaire', secours: 'cotes' }] },
       { titre: 'Quoi ?', champs: [
-        { nom: 'Problème', type: 'choix', liste: 'vestiaire' },
+        { nom: 'Problème', type: 'choix', liste: 'vestiaire',
+          filtre: (x, v) => v['Côté'] !== 'Accueil chauffeurs' || ['Casier cassé', 'Armoire chauffage HS'].indexOf(x) === -1 },
         { nom: 'N° casier', type: 'pave', optionnel: true, si: v => v['Problème'] === 'Casier cassé' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
     ]},
@@ -729,8 +731,13 @@
 
   function rendreChamp(c) {
     const lbl = `<div class="champ-lbl">${esc(c.label || c.nom)}${c.optionnel ? ' <span class="opt">(facultatif)</span>' : ''}</div>`;
-    if (c.type === 'choix') return lbl + `<div class="choix">${boutonsChoix(c.nom, LISTES[c.liste] || [])}</div>`;
-    if (c.type === 'grille') return lbl + `<div class="choix grille">${boutonsChoix(c.nom, LISTES[c.liste] || [])}</div>`;
+    if (c.type === 'choix') {
+      // [LOCAUX] filtre : choix masqués selon les autres réponses (ex. pas de casier à l'accueil chauffeurs)
+      const liste = (LISTES[c.liste] || LISTES[c.secours] || []).filter(x => !c.filtre || c.filtre(x, valeurs));
+      if (valeurs[c.nom] && liste.indexOf(valeurs[c.nom]) === -1) delete valeurs[c.nom];
+      return lbl + `<div class="choix">${boutonsChoix(c.nom, liste)}</div>`;
+    }
+    if (c.type === 'grille') return lbl + `<div class="choix grille">${boutonsChoix(c.nom, LISTES[c.liste] || LISTES[c.secours] || [])}</div>`;
     if (c.type === 'engins') return groupesEngins(c.nom);
     if (c.type === 'portes') return groupesPortes(c.nom);
     if (c.type === 'pave') {
