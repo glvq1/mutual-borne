@@ -690,7 +690,8 @@
     vestiaire: { titre: '🔐 Vestiaire', retour: 'eAccueil', etapes: [
       { titre: 'Lequel ?', champs: [{ nom: 'Côté', label: 'Vestiaire', type: 'choix', liste: 'cotesVestiaire', secours: 'cotes' }] },
       { titre: 'Quoi ?', champs: [
-        { nom: 'Problème', type: 'choix', liste: 'vestiaire' },
+        { nom: 'Problème', type: 'choix', liste: 'vestiaire',
+          filtre: (x, v) => v['Côté'] !== 'Accueil chauffeurs' || ['Casier cassé', 'Armoire chauffage HS'].indexOf(x) === -1 },
         { nom: 'N° casier', type: 'pave', optionnel: true, si: v => v['Problème'] === 'Casier cassé' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
     ]},
@@ -730,7 +731,12 @@
 
   function rendreChamp(c) {
     const lbl = `<div class="champ-lbl">${esc(c.label || c.nom)}${c.optionnel ? ' <span class="opt">(facultatif)</span>' : ''}</div>`;
-    if (c.type === 'choix') return lbl + `<div class="choix">${boutonsChoix(c.nom, LISTES[c.liste] || LISTES[c.secours] || [])}</div>`;
+    if (c.type === 'choix') {
+      // [LOCAUX] filtre : choix masqués selon les autres réponses (ex. pas de casier à l'accueil chauffeurs)
+      const liste = (LISTES[c.liste] || LISTES[c.secours] || []).filter(x => !c.filtre || c.filtre(x, valeurs));
+      if (valeurs[c.nom] && liste.indexOf(valeurs[c.nom]) === -1) delete valeurs[c.nom];
+      return lbl + `<div class="choix">${boutonsChoix(c.nom, liste)}</div>`;
+    }
     if (c.type === 'grille') return lbl + `<div class="choix grille">${boutonsChoix(c.nom, LISTES[c.liste] || LISTES[c.secours] || [])}</div>`;
     if (c.type === 'engins') return groupesEngins(c.nom);
     if (c.type === 'portes') return groupesPortes(c.nom);
