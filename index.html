@@ -241,7 +241,7 @@
         <button type="button" class="tuile" onclick="ouvrirForm('pause')"><span class="ico">☕</span>Salle de pause<small>Micro-ondes, frigo, café…</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('chambre')"><span class="ico">❄️</span>Chambre<small>Plaque de glace</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('toilettes')"><span class="ico">🚻</span>Toilettes<small>Hommes / Femmes / Chauffeurs</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('vestiaire')"><span class="ico">🔐</span>Vestiaire<small>Hommes / Femmes</small></button>
+        <button type="button" class="tuile" onclick="ouvrirForm('vestiaire')"><span class="ico">🔐</span>Vestiaire<small>Hommes / Femmes / Accueil chauffeurs</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('divers')"><span class="ico">✏️</span>Autre<small>J'écris moi-même</small></button>
         <button type="button" class="tuile" onclick="aller('eQhseMenu')"><span class="ico">⛑️</span>QHSE<small>Qualité, hygiène, sécurité, environnement</small></button>
         <button type="button" class="tuile" onclick="aller('eVetMenu')"><span class="ico">🧤</span>Vêtements et EPI<small>Bottes, gants, veste, cotte…</small></button>
@@ -688,7 +688,7 @@
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
     ]},
     vestiaire: { titre: '🔐 Vestiaire', retour: 'eAccueil', etapes: [
-      { titre: 'Lequel ?', champs: [{ nom: 'Côté', label: 'Vestiaire', type: 'choix', liste: 'cotes' }] },
+      { titre: 'Lequel ?', champs: [{ nom: 'Côté', label: 'Vestiaire', type: 'choix', liste: 'cotesVestiaire', secours: 'cotes' }] },
       { titre: 'Quoi ?', champs: [
         { nom: 'Problème', type: 'choix', liste: 'vestiaire' },
         { nom: 'N° casier', type: 'pave', optionnel: true, si: v => v['Problème'] === 'Casier cassé' }] },
