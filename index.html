@@ -647,6 +647,9 @@
   }, true));
 
   // ----- Formulaires -----
+  // [AUTRE] Choix « Autre » dans une liste : la description devient obligatoire (même règle côté serveur, Borne.gs)
+  function sansAutre(v) { return !Object.keys(v).some(k => k !== 'Description' && v[k] === 'Autre'); }
+  function estOptionnel(c) { return typeof c.optionnel === 'function' ? c.optionnel(valeurs) : !!c.optionnel; }
   const FORMS = {
     equipements: { titre: '⚠️ Équipement', retour: 'eAccueil', etapes: [
       { titre: 'Quoi ?', champs: [{ nom: 'Type élément', type: 'choix', liste: 'equipements' }] },
@@ -654,7 +657,7 @@
         { nom: 'Allées', label: 'Allée', type: 'grille', liste: 'allees' },
         { nom: 'Emplacement', type: 'pave' },
         { nom: 'Niveau', type: 'choix', liste: 'niveaux', optionnel: true }] },
-      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: "Décris l'état de l'élément…" }] }
+      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: sansAutre, aide: "Décris l'état de l'élément…" }] }
     ]},
     engin: { titre: '🚜 Engin', retour: 'eAccueil', etapes: [
       { titre: 'Quel engin ?', champs: [{ nom: 'Engin', type: 'engins' }] },
@@ -677,20 +680,20 @@
     ]},
     pause: { titre: '☕ Salle de pause', retour: 'eAccueil', etapes: [
       { titre: 'Quoi ?', champs: [{ nom: 'Problème', type: 'choix', liste: 'pause' }] },
-      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
+      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: sansAutre, aide: 'Précision…' }] }
     ]},
     chambre: { titre: '❄️ Chambre', retour: 'eAccueil', etapes: [
       { titre: 'Quoi ?', champs: [{ nom: 'Problème', type: 'choix', liste: 'chambre', defaut: 'Plaque de glace' }] },
       { titre: 'Où ?', champs: [
         { nom: 'Allées', label: 'Allée', type: 'grille', liste: 'allees' },
         { nom: 'Emplacement', type: 'pave' }] },
-      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
+      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: sansAutre, aide: 'Précision…' }] }
     ]},
     toilettes: { titre: '🚻 Toilettes', retour: 'eAccueil', etapes: [
       // [LOCAUX] Hommes / Femmes / Chauffeurs (liste envoyée par le serveur ; « cotes » tant qu'il ne l'envoie pas)
       { titre: 'Lesquelles ?', champs: [{ nom: 'Côté', label: 'Toilettes', type: 'choix', liste: 'cotesToilettes', secours: 'cotes' }] },
       { titre: 'Quoi ?', champs: [{ nom: 'Problème', type: 'choix', liste: 'toilettes' }] },
-      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
+      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: sansAutre, aide: 'Précision…' }] }
     ]},
     vestiaire: { titre: '🔐 Vestiaire', retour: 'eAccueil', etapes: [
       { titre: 'Lequel ?', champs: [{ nom: 'Côté', label: 'Vestiaire', type: 'choix', liste: 'cotesVestiaire', secours: 'cotes' }] },
@@ -698,7 +701,7 @@
         { nom: 'Problème', type: 'choix', liste: 'vestiaire',
           filtre: (x, v) => v['Côté'] !== 'Accueil chauffeurs' || ['Casier cassé', 'Armoire chauffage', 'Armoire chauffage HS'].indexOf(x) === -1 },
         { nom: 'N° casier', type: 'pave', optionnel: true, si: v => v['Problème'] === 'Casier cassé' }] },
-      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
+      { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: sansAutre, aide: 'Précision…' }] }
     ]},
     divers: { titre: '✏️ Autre souci locaux', retour: 'eAccueil', rappelTech: true, etapes: [
       { titre: 'Où ?', champs: [{ nom: 'Lieu', type: 'ligne', optionnel: true, aide: 'Ex. : quai 3, parking, couloir…' }] },
@@ -740,7 +743,8 @@
   }
 
   function rendreChamp(c) {
-    const lbl = `<div class="champ-lbl">${esc(c.label || c.nom)}${c.optionnel ? ' <span class="opt">(facultatif)</span>' : ''}</div>`;
+    const lbl = `<div class="champ-lbl">${esc(c.label || c.nom)}${estOptionnel(c) ? ' <span class="opt">(facultatif)</span>'
+      : (typeof c.optionnel === 'function' ? ' <span class="opt">(obligatoire : précise « Autre »)</span>' : '')}</div>`;
     if (c.type === 'choix') {
       // [LOCAUX] filtre : choix masqués selon les autres réponses (ex. pas de casier à l'accueil chauffeurs)
       const liste = (LISTES[c.liste] || LISTES[c.secours] || []).filter(x => !c.filtre || c.filtre(x, valeurs));
@@ -788,8 +792,8 @@
     valeurs[nom] = btn.dataset.val;
     document.querySelectorAll(`#formCorps button[data-nom="${CSS.escape(nom)}"]`).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
     $('formErreur').textContent = '';
-    // Champ conditionnel (n° de casier) : on redessine
-    if (FORMS[formType].etapes.some(e => e.champs.some(c => c.si))) {
+    // Champ conditionnel (n° de casier) ou description obligatoire si « Autre » : on redessine
+    if (FORMS[formType].etapes.some(e => e.champs.some(c => c.si || typeof c.optionnel === 'function'))) {
       const y = window.scrollY; rendreForm(); window.scrollTo(0, y);
     }
   }
@@ -861,7 +865,7 @@
       if (c.si && !c.si(valeurs)) return;
       const v = String(valeurs[c.nom] || '').trim();
       if (v) champs[c.nom] = v;
-      else if (!c.optionnel && !manquant) manquant = c.label || c.nom;
+      else if (!estOptionnel(c) && !manquant) manquant = c.label || c.nom;
     }));
     if (manquant) { $('formErreur').textContent = '« ' + manquant + ' » est obligatoire.'; return; }
     if (!navigator.onLine) { toast('Pas de réseau. Réessaie dans un instant.', true); return; }
@@ -1064,7 +1068,7 @@
       + repEtape(2, 'Que faut-il faire ?', repBoutons('action', VET_REP.actions))
       + repEtape(3, 'Taille', repBoutons('taille', VET_REP.tailles))
       + repEtape(4, 'Motif', repBoutons('motif', VET_REP.motifs))
-      + repEtape(5, 'Commentaire <span style="font-weight:600;color:var(--muted);font-size:16px">(facultatif' + (repSel.motif === 'Autre' ? ' sauf motif « Autre »' : '') + ')</span>',
+      + repEtape(5, 'Commentaire <span style="font-weight:600;color:var(--muted);font-size:16px">(facultatif' + (repSel.motif === 'Autre' || repSel.vetement === 'Autre' ? ' sauf « Autre »' : '') + ')</span>',
           `<textarea id="repCommentaire" maxlength="150" placeholder="ex. manche gauche décousue" oninput="repSel.commentaire=this.value">${esc(repSel.commentaire || '')}</textarea>`);
   }
   function repChoisir(btn) {
@@ -1075,7 +1079,8 @@
   async function repEnvoyer() {
     const manque = !repSel.vetement ? 'Choisis le vêtement.' : !repSel.action ? 'Choisis réparation ou changement.'
       : !repSel.taille ? 'Choisis la taille.' : !repSel.motif ? 'Choisis le motif.'
-      : (repSel.motif === 'Autre' && !String(repSel.commentaire || '').trim()) ? 'Motif « Autre » : précise dans le commentaire.' : '';
+      : (repSel.motif === 'Autre' && !String(repSel.commentaire || '').trim()) ? 'Motif « Autre » : précise dans le commentaire.'
+      : (repSel.vetement === 'Autre' && !String(repSel.commentaire || '').trim()) ? 'Vêtement « Autre » : précise lequel dans le commentaire.' : '';
     if (manque) { $('repErreur').textContent = manque; return; }
     if (!navigator.onLine) { toast('Pas de réseau. Réessaie dans un instant.', true); return; }
     $('btnRepEnvoyer').disabled = true;
