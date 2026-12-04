@@ -58,6 +58,14 @@
     .tuile .ico { width: 64px; height: 64px; border-radius: 50%; background: var(--soft); display: flex; align-items: center; justify-content: center; font-size: 32px; }
     .tuile small { font-size: 14px; font-weight: 600; color: var(--muted); }
     .tuile.secondaire { border-style: dashed; border-color: var(--primary); }
+    /* [ACCUEIL] Sections + tuiles techniques directement sur l'accueil */
+    .section-titre { font-size: 18px; font-weight: 800; color: var(--muted); margin: 22px 0 10px; }
+    .section-titre:first-of-type { margin-top: 4px; }
+    .tuile.tech { border-color: var(--primary); }
+    .rappel-tech { background: var(--sel); border: 2px solid var(--primary); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 700; }
+    .rappel-tech span { flex: 1; min-width: 220px; }
+    .rappel-tech button { min-height: 56px; padding: 0 18px; border-radius: 28px; border: 2px solid var(--primary); background: #fff; font-weight: 800; font-size: 17px; }
 
     /* Formulaires */
     .etape { background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 18px 20px; margin-bottom: 16px; }
@@ -236,33 +244,30 @@
     <section class="ecran" id="eAccueil">
       <h1>Que veux-tu faire ?</h1>
       <p class="sous">Signale un problème ou demande des vêtements de travail.</p>
+      <div class="section-titre">🔧 Technique</div>
       <div class="tuiles">
-        <button type="button" class="tuile" onclick="aller('eTechnique')"><span class="ico">🔧</span>Technique<small>Équipements, engins, portes…</small></button>
+        <button type="button" class="tuile tech" onclick="ouvrirForm('engin')"><span class="ico">🚜</span>Engin<small>Chariot, transpalette…</small></button>
+        <button type="button" class="tuile tech" onclick="ouvrirForm('equipements')"><span class="ico">⚠️</span>Équipement<small>Lisse, montant, sabot…</small></button>
+        <button type="button" class="tuile tech" onclick="ouvrirForm('porte')"><span class="ico">🚪</span>Porte<small>Sas, accès quais, quais</small></button>
+        <button type="button" class="tuile tech" onclick="ouvrirForm('filmeuse')"><span class="ico">🌀</span>Filmeuse<small>F1 à F8</small></button>
+        <button type="button" class="tuile tech" onclick="ouvrirForm('imprimante')"><span class="ico">🖨️</span>Imprimante<small>Allées 4, 8, 14, 18</small></button>
+        <button type="button" class="tuile tech" onclick="ouvrirForm('autre')"><span class="ico">📝</span>Autre technique<small>J'écris moi-même</small></button>
+      </div>
+      <div class="section-titre">🏢 Locaux</div>
+      <div class="tuiles">
         <button type="button" class="tuile" onclick="ouvrirForm('pause')"><span class="ico">☕</span>Salle de pause<small>Micro-ondes, frigo, café…</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('chambre')"><span class="ico">❄️</span>Chambre<small>Plaque de glace</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('toilettes')"><span class="ico">🚻</span>Toilettes<small>Hommes / Femmes / Chauffeurs</small></button>
         <button type="button" class="tuile" onclick="ouvrirForm('vestiaire')"><span class="ico">🔐</span>Vestiaire<small>Hommes / Femmes / Accueil chauffeurs</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('divers')"><span class="ico">✏️</span>Autre<small>J'écris moi-même</small></button>
+        <button type="button" class="tuile" onclick="ouvrirForm('divers')"><span class="ico">✏️</span>Autre souci locaux<small>Pas pour la technique</small></button>
+      </div>
+      <div class="section-titre">📌 Autres demandes</div>
+      <div class="tuiles">
         <button type="button" class="tuile" onclick="aller('eQhseMenu')"><span class="ico">⛑️</span>QHSE<small>Qualité, hygiène, sécurité, environnement</small></button>
         <button type="button" class="tuile" onclick="aller('eVetMenu')"><span class="ico">🧤</span>Vêtements et EPI<small>Bottes, gants, veste, cotte…</small></button>
         <button type="button" class="tuile secondaire" onclick="ouvrirMesDemandes()"><span class="ico">📦</span>Mes demandes<small>Vêtements et EPI · visible par toi seul</small></button>
         <button type="button" class="tuile secondaire" onclick="ouvrirSuivi()"><span class="ico">📋</span>Suivi des remontées<small>Statut et commentaires</small></button>
         <button type="button" class="tuile secondaire" onclick="ouvrirColis()"><span class="ico">🥚</span>Colis fragiles<small>Produits fragiles · consultation</small></button>
-      </div>
-    </section>
-
-    <!-- 3. SOUS-MENU TECHNIQUE (formulaires existants de Mutual Connect, simplifiés) -->
-    <section class="ecran" id="eTechnique">
-      <button type="button" class="retour" onclick="aller('eAccueil')">← Retour</button>
-      <h1>Technique</h1>
-      <p class="sous">Choisis ce qui ne va pas.</p>
-      <div class="tuiles">
-        <button type="button" class="tuile" onclick="ouvrirForm('equipements')"><span class="ico">⚠️</span>Équipement abîmé<small>Lisse, montant, sabot…</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('engin')"><span class="ico">🚜</span>Engin en panne<small>Chariot, transpalette…</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('filmeuse')"><span class="ico">🌀</span>Filmeuse HS<small>F1 à F8</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('imprimante')"><span class="ico">🖨️</span>Imprimante HS<small>Allées 4, 8, 14, 18</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('porte')"><span class="ico">🚪</span>Porte<small>Sas, accès quais, quais</small></button>
-        <button type="button" class="tuile" onclick="ouvrirForm('autre')"><span class="ico">📝</span>Autre problème technique<small>J'écris moi-même</small></button>
       </div>
     </section>
 
@@ -643,7 +648,7 @@
 
   // ----- Formulaires -----
   const FORMS = {
-    equipements: { titre: '⚠️ Équipement abîmé', retour: 'eTechnique', etapes: [
+    equipements: { titre: '⚠️ Équipement', retour: 'eAccueil', etapes: [
       { titre: 'Quoi ?', champs: [{ nom: 'Type élément', type: 'choix', liste: 'equipements' }] },
       { titre: 'Où ?', champs: [
         { nom: 'Allées', label: 'Allée', type: 'grille', liste: 'allees' },
@@ -651,23 +656,23 @@
         { nom: 'Niveau', type: 'choix', liste: 'niveaux', optionnel: true }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: "Décris l'état de l'élément…" }] }
     ]},
-    engin: { titre: '🚜 Engin en panne', retour: 'eTechnique', etapes: [
+    engin: { titre: '🚜 Engin', retour: 'eAccueil', etapes: [
       { titre: 'Quel engin ?', champs: [{ nom: 'Engin', type: 'engins' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Ce qui ne marche pas…' }] }
     ]},
-    filmeuse: { titre: '🌀 Filmeuse HS', retour: 'eTechnique', etapes: [
+    filmeuse: { titre: '🌀 Filmeuse', retour: 'eAccueil', etapes: [
       { titre: 'Quelle filmeuse ?', champs: [{ nom: 'Filmeuse(s)', label: 'Filmeuse', type: 'choix', liste: 'filmeuses' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Ce qui ne marche pas…' }] }
     ]},
-    imprimante: { titre: '🖨️ Imprimante HS', retour: 'eTechnique', etapes: [
+    imprimante: { titre: '🖨️ Imprimante', retour: 'eAccueil', etapes: [
       { titre: 'Quelle imprimante ?', champs: [{ nom: 'Imprimante', type: 'choix', liste: 'imprimantes' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Ce qui ne marche pas…' }] }
     ]},
-    porte: { titre: '🚪 Porte', retour: 'eTechnique', etapes: [
+    porte: { titre: '🚪 Porte', retour: 'eAccueil', etapes: [
       { titre: 'Quelle porte ?', champs: [{ nom: 'Porte', type: 'portes' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Ce qui ne marche pas…' }] }
     ]},
-    autre: { titre: '📝 Autre problème technique', retour: 'eTechnique', etapes: [
+    autre: { titre: '📝 Autre technique', retour: 'eAccueil', etapes: [
       { titre: 'Décris le problème', champs: [{ nom: 'Description', type: 'texte', aide: 'Quoi, où…' }] }
     ]},
     pause: { titre: '☕ Salle de pause', retour: 'eAccueil', etapes: [
@@ -695,7 +700,7 @@
         { nom: 'N° casier', type: 'pave', optionnel: true, si: v => v['Problème'] === 'Casier cassé' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
     ]},
-    divers: { titre: '✏️ Autre', retour: 'eAccueil', etapes: [
+    divers: { titre: '✏️ Autre souci locaux', retour: 'eAccueil', rappelTech: true, etapes: [
       { titre: 'Où ?', champs: [{ nom: 'Lieu', type: 'ligne', optionnel: true, aide: 'Ex. : quai 3, parking, couloir…' }] },
       { titre: 'Décris le problème', champs: [{ nom: 'Description', type: 'texte', aide: 'Quoi…' }] }
     ]}
@@ -717,7 +722,12 @@
 
   function rendreForm() {
     const def = FORMS[formType];
-    $('formCorps').innerHTML = def.etapes.map((etape, i) => {
+    // [ACCUEIL] « Autre souci locaux » : rappel vers les formulaires techniques (la technique y est prévenue tout de suite)
+    const rappel = def.rappelTech
+      ? `<div class="rappel-tech"><span>🚜 Un engin, une porte ou une filmeuse ? Utilise plutôt le bon formulaire, la technique est prévenue tout de suite.</span>`
+        + `<button type="button" onclick="ouvrirForm('engin')">Engin</button><button type="button" onclick="ouvrirForm('autre')">Autre technique</button></div>`
+      : '';
+    $('formCorps').innerHTML = rappel + def.etapes.map((etape, i) => {
       const champs = etape.champs.filter(c => !c.si || c.si(valeurs));
       if (!champs.length) return '';
       return `<div class="etape"><div class="etape-titre"><span class="etape-num">${i + 1}</span>${esc(etape.titre)}</div>`
