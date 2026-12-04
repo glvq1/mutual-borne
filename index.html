@@ -434,10 +434,10 @@
     filmeuses: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'],
     imprimantes: ['Allée 4', 'Allée 8', 'Allée 14', 'Allée 18'],
     portes: [], engins: [],
-    pause: ['Micro-ondes HS', 'Frigo HS', 'Machine à café en panne', 'Distributeur en panne', 'Casse'],
+    pause: ['Micro-ondes', 'Frigo', 'Machine à café', 'Distributeur', 'Casse'],
     chambre: ['Plaque de glace'],
     toilettes: ['Toilette bouchée', 'Lunette cassée', 'Lavabo cassé', 'Distributeur de mouchoirs vide'],
-    vestiaire: ['Casier cassé', 'Armoire chauffage HS'],
+    vestiaire: ['Casier cassé', 'Armoire chauffage'],
     cotes: ['Hommes', 'Femmes']
   };
 
@@ -696,7 +696,7 @@
       { titre: 'Lequel ?', champs: [{ nom: 'Côté', label: 'Vestiaire', type: 'choix', liste: 'cotesVestiaire', secours: 'cotes' }] },
       { titre: 'Quoi ?', champs: [
         { nom: 'Problème', type: 'choix', liste: 'vestiaire',
-          filtre: (x, v) => v['Côté'] !== 'Accueil chauffeurs' || ['Casier cassé', 'Armoire chauffage HS'].indexOf(x) === -1 },
+          filtre: (x, v) => v['Côté'] !== 'Accueil chauffeurs' || ['Casier cassé', 'Armoire chauffage', 'Armoire chauffage HS'].indexOf(x) === -1 },
         { nom: 'N° casier', type: 'pave', optionnel: true, si: v => v['Problème'] === 'Casier cassé' }] },
       { titre: 'Détails', champs: [{ nom: 'Description', type: 'texte', optionnel: true, aide: 'Précision…' }] }
     ]},
