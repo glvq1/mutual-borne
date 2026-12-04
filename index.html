@@ -421,9 +421,9 @@
   // ============================================================
   const EXEC_URL = 'https://script.google.com/macros/s/AKfycbyjCA87T_pKRb3pY7-QEIyDqHXkQdGZiij_NDpRyqrmTGvV8TZ8X0DwSxAljQpePbjm/exec';
   const MOTIF_CODE = /^[A-Z0-9]{2,16}$/; // vérifié ensuite par le serveur (liste des opérateurs)
-  const INACTIVITE_MS = 15000;      // sans action : avertissement « Tu es toujours là ? »
-  const AVERTISSEMENT_S = 15;       // puis décompte avant déconnexion automatique (total 30 s)
-  const RETOUR_RESULTAT_S = 30;     // après une remontée : déconnexion auto en 30 s
+  const INACTIVITE_MS = 30000;      // sans action : avertissement « Tu es toujours là ? »
+  const AVERTISSEMENT_S = 15;       // puis décompte avant déconnexion automatique (total 45 s)
+  const RETOUR_RESULTAT_S = 45;     // après une remontée : déconnexion auto en 45 s
   const CLE_JETON = 'borne_jeton', CLE_LISTES = 'borne_listes';
 
   // Listes par défaut (remplacées par celles du serveur dès la connexion)
